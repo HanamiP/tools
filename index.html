@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>くらし道具箱</title>
+<style>
+:root{--tint:.22;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;color:#fff;background:#14163a fixed;min-height:100vh;padding:16px 16px calc(120px + env(safe-area-inset-bottom))}
+#wall{position:fixed;left:0;top:0;z-index:-1}
+main,header{max-width:520px;margin:0 auto}
+button,input{font:inherit;color:inherit;border:0;background:none;outline-offset:3px}
+button{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+/* Liquid Glass */
+.g{position:relative;isolation:isolate;border-radius:var(--r,28px);box-shadow:0 10px 30px #0005}
+.g>.lg{position:absolute;inset:0;width:100%;height:100%;z-index:-3;border-radius:inherit;overflow:hidden;pointer-events:none}
+.g::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-2;background:rgba(24,26,60,var(--tint));pointer-events:none}
+.g::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;box-shadow:inset 1px 1px 1px #fff9,inset -1px -1px 1px #fff4,inset 0 0 14px #fff2;background:radial-gradient(180px circle at var(--mx,-300px) var(--my,-300px),#fff3,transparent 70%)}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px}
+h1{font-size:22px;text-shadow:0 1px 8px #0008}
+h1 span{display:inline-block;background:linear-gradient(100deg,#fff 40%,#8fe9ff 50%,#fff 60%) 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.btn{--r:99px;padding:13px 22px;font-weight:700;overflow:hidden;min-width:96px}
+.btn.pri::before{background:rgba(70,150,255,.62)}
+.rip{position:absolute;border-radius:50%;background:#fff6;width:20px;height:20px;margin:-10px;pointer-events:none}
+.card{padding:24px 18px;text-align:center;display:flex;flex-direction:column;gap:18px;align-items:center}
+section[hidden]{display:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.big{font-size:clamp(44px,15vw,76px);font-weight:200;line-height:1.1;display:flex;justify-content:center;align-items:flex-start;font-variant-numeric:tabular-nums}
+.mid{font-size:30px;font-weight:300}
+.dg{display:inline-block;height:1.1em;overflow:hidden;width:.62em;text-align:center}
+.dg i{display:block;font-style:normal;will-change:transform}
+.dg b{display:block;height:1.1em;font-weight:inherit}
+.sub{opacity:.85;font-size:14px;text-shadow:0 1px 6px #0008}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.stats .g{--r:20px;padding:12px 4px}
+.stats small{display:block;font-size:11px;opacity:.8}
+.stats div div{font-size:22px;font-weight:600;display:flex;justify-content:center}
+ul{list-style:none;width:100%}
+li{display:flex;justify-content:space-between;padding:10px 6px;border-top:1px solid #fff3;font-variant-numeric:tabular-nums}
+.ring{position:relative;width:min(280px,76vw);aspect-ratio:1;display:grid;place-items:center}
+.ring>svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring .big{font-size:52px}
+label.f{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;font-size:13px}
+input[type=number]{width:100%;padding:12px 14px;border-radius:14px;background:#0004;font-size:20px;border:1px solid #fff4}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:#fff5}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:24px;margin-top:-9px;border-radius:99px;background:#fffc;box-shadow:0 2px 8px #0006}
+input[type=range]::-moz-range-track{height:6px;border-radius:9px;background:#fff5}
+input[type=range]::-moz-range-thumb{width:38px;height:24px;border:0;border-radius:99px;background:#fffc}
+.sw{width:64px;height:32px;border-radius:99px;background:#fff4;position:relative;flex:none}
+.sw.on{background:#34c759}
+.sw i{position:absolute;top:3px;left:3px;height:26px;width:34px;border-radius:99px;background:#fff}
+.line{display:flex;justify-content:space-between;align-items:center;width:100%;gap:12px}
+nav.g{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(520px,calc(100% - 20px));display:flex;padding:6px;--r:99px;z-index:5}
+nav button{flex:1;min-width:0;padding:8px 0;font-size:11px;font-weight:700;border-radius:99px;position:relative;z-index:1;touch-action:none}
+nav button em{display:block;font-style:normal;font-size:20px}
+nav button.drag{z-index:3;background:#fff4}
+#pill{position:absolute;left:0;top:6px;bottom:6px;border-radius:99px;background:#fff3;box-shadow:inset 0 1px 1px #fff9,0 4px 14px #0004}
+#sheet{position:fixed;left:10px;right:10px;bottom:10px;max-width:520px;margin:auto;z-index:10;padding:22px;display:flex;flex-direction:column;gap:14px;max-height:85vh;overflow:auto;visibility:hidden}
+#sheet::before{background:rgba(24,26,60,calc(var(--tint) + .35))}
+@media(prefers-reduced-transparency:reduce){.g::before{background:#22254d}}
+</style>
+</head>
+<body>
+<canvas id="wall"></canvas>
+<header>
+  <h1 id="title">くらし道具箱</h1>
+  <button class="g btn" id="openSet" aria-label="設定">⚙︎ 設定</button>
+</header>
+<main>
+<section id="speed"><div class="g card">
+  <div class="sub">ダウンロード速度</div>
+  <div class="big" id="spNow"></div><div class="sub">Mbps</div>
+  <div class="stats">
+    <div class="g"><small>応答 ms</small><div id="spPing"></div></div>
+    <div class="g"><small>下り Mbps</small><div id="spDown"></div></div>
+    <div class="g"><small>上り Mbps</small><div id="spUp"></div></div>
+  </div>
+  <button class="g btn pri" id="spGo">計測する</button>
+  <div class="sub" id="spMsg" role="status">Cloudflareの計測サーバーを使います。通信量がかかります（回線が速いほど多くなります）。</div>
+</div></section>
+
+<section id="clock" hidden><div class="g card">
+  <div class="sub" id="date"></div>
+  <div class="big" id="time"></div>
+  <div class="line"><span>24時間表示</span><button class="sw on" id="h24" role="switch" aria-checked="true" aria-label="24時間表示"><i></i></button></div>
+  <ul id="world"></ul>
+</div></section>
+
+<section id="watch" hidden><div class="g card">
+  <div class="big"><span id="swMain" style="display:flex"></span><span id="swCs" style="width:2ch;font-size:.5em;align-self:flex-end"></span></div>
+  <div class="row"><button class="g btn pri" id="swGo">開始</button><button class="g btn" id="swLap">ラップ</button><button class="g btn" id="swReset">リセット</button></div>
+  <ul id="laps"></ul>
+</div></section>
+
+<section id="timer" hidden><div class="g card">
+  <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="#fff3" stroke-width="4"/><circle id="arc" cx="50" cy="50" r="46" fill="none" stroke="#8fe9ff" stroke-width="4" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1"/></svg><div class="big" id="tmView"></div></div>
+  <div class="row" id="presets"></div>
+  <div class="row"><button class="g btn pri" id="tmGo">開始</button><button class="g btn" id="tmReset">リセット</button></div>
+  <div class="sub" id="tmMsg" role="status">このページを開いている間だけ音でお知らせします。</div>
+</div></section>
+
+<section id="split" hidden><div class="g card">
+  <label class="f">合計金額（円）<input type="number" id="total" inputmode="numeric" min="0" value="12000"></label>
+  <label class="f">人数<input type="number" id="people" inputmode="numeric" min="1" value="4"></label>
+  <div class="sub">1人あたり（切り上げ）</div>
+  <div class="big" id="each"></div><div class="sub" id="rest"></div>
+</div></section>
+</main>
+
+<nav class="g" id="dock" aria-label="ツール（ドラッグで並び替え）"><span id="pill"></span></nav>
+
+<div class="g" id="sheet" role="dialog" aria-label="設定">
+  <div class="line"><b>ガラスとバネの設定</b><button class="g btn" id="closeSet">閉じる</button></div>
+  <label class="f">ガラスの透明度 <input type="range" id="sClear" min="30" max="100" value="78"></label>
+  <label class="f">屈折の強さ <input type="range" id="sBend" min="0" max="80" value="38"></label>
+  <label class="f">ぼかし <input type="range" id="sBlur" min="0" max="12" step="0.5" value="1"></label>
+  <label class="f">バネの時間（秒） <input type="range" id="sDur" min="0.2" max="1" step="0.05" value="0.45"></label>
+  <label class="f">バネの反発 <input type="range" id="sBounce" min="0" max="0.6" step="0.05" value="0.25"></label>
+</div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('lt_'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('lt_'+k,JSON.stringify(v))}catch{}}};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cfg=Object.assign({clear:78,bend:38,blur:1,dur:.45,bounce:.25},store.get('cfg',{}));
+
+/* ---- Spring: 時間 + 反発。目標を途中で変えても速度を引き継ぐ ---- */
+const live=new Set();let last=0;
+class Spring{
+  constructor(x,fn){this.x=this.t=x;this.v=0;this.fn=fn;fn(x)}
+  to(t){this.t=t;if(reduce){this.set(t)}else if(!live.size){last=performance.now();live.add(this);requestAnimationFrame(tick)}else live.add(this)}
+  set(x){this.x=this.t=x;this.v=0;live.delete(this);this.fn(x)}
+  step(dt){const w=2*Math.PI/cfg.dur,k=w*w,c=2*(1-cfg.bounce)*w;
+    for(let n=Math.ceil(dt/.004),h=dt/n;n--;){this.v+=(-k*(this.x-this.t)-c*this.v)*h;this.x+=this.v*h}
+    if(Math.abs(this.x-this.t)<.001&&Math.abs(this.v)<.01){this.x=this.t;this.v=0;live.delete(this)}
+    this.fn(this.x)}
+}
+function tick(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;live.forEach(s=>s.step(dt));if(live.size)requestAnimationFrame(tick)}
+
+/* ---- ベジェイージング（フェード用） ---- */
+function bezier(x1,y1,x2,y2){const f=(a,b,t)=>((1-3*b+3*a)*t+(3*b-6*a))*t*t+3*a*t;
+  return x=>{let l=0,h=1,t=x;for(let i=0;i<24;i++){t=(l+h)/2;f(x1,x2,t)<x?l=t:h=t}return f(y1,y2,t)}}
+const easeOut=bezier(.22,1,.36,1);
+function tween(ms,fn){if(reduce)return fn(1);const s=performance.now();(function go(n){const p=Math.min(1,Math.max(0,(n-s)/ms));fn(easeOut(p),p);if(p<1)requestAnimationFrame(go)})(s)}
+
+/* ---- 数字ロール ---- */
+function flow(el,text){
+  text=String(text);
+  const shape=text.replace(/\d/g,'0');
+  if(el.dataset.shape!==shape){el.dataset.shape=shape;el.textContent='';el._d=[];
+    for(const ch of text){const s=document.createElement('span');s.setAttribute('aria-hidden','true');
+      if(/\d/.test(ch)){s.className='dg';const i=document.createElement('i');i.innerHTML=[0,1,2,3,4,5,6,7,8,9].map(n=>`<b>${n}</b>`).join('');s.append(i);el._d.push(new Spring(+ch,v=>i.style.transform=`translateY(${-v*1.1}em)`))}
+      else s.textContent=ch;
+      el.append(s)}}
+  [...text.replace(/\D/g,'')].forEach((c,i)=>{const s=el._d[i];if(s.t!==+c)s.to(+c)});
+  el.setAttribute('role','img');el.setAttribute('aria-label',text);
+}
+
+/* ---- 背景（屈折が見えるよう線と色面を描く） ---- */
+let wallURL='',W=0,H=0;
+function wall(){
+  W=innerWidth;H=Math.max(innerHeight,screen.height||0);
+  const c=$('#wall');c.width=W;c.height=H;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#1b1f5c');g.addColorStop(.55,'#59246e');g.addColorStop(1,'#0c5468');x.fillStyle=g;x.fillRect(0,0,W,H);
+  [['#ff5f7e',.12,.2,150],['#ffb347',.9,.36,130],['#35d0ba',.2,.68,170],['#4f8cff',.82,.82,180],['#d86bff',.55,.08,110]].forEach(([col,px,py,r])=>{const gr=x.createLinearGradient(px*W-r,py*H-r,px*W+r,py*H+r);gr.addColorStop(0,col);gr.addColorStop(1,col+'55');x.fillStyle=gr;x.beginPath();x.arc(px*W,py*H,r,0,7);x.fill()});
+  x.strokeStyle='#ffffff66';x.lineWidth=3;
+  for(let i=-H;i<W;i+=46){x.beginPath();x.moveTo(i,0);x.lineTo(i+H,H);x.stroke()}
+  wallURL=c.toDataURL('image/jpeg',.85);
+}
+
+/* ---- Liquid Glass: 背景のコピーを feDisplacementMap で曲げる ---- */
+const NS='http://www.w3.org/2000/svg',XL='http://www.w3.org/1999/xlink';
+const glasses=new Map(),maps=new Map();let gid=0;
+function el(tag,attrs,parent){const n=document.createElementNS(NS,tag);for(const k in attrs)n.setAttribute(k,attrs[k]);parent&&parent.append(n);return n}
+const href=(n,u)=>{n.setAttribute('href',u);n.setAttributeNS(XL,'xlink:href',u)};
+function dispMap(w,h,r){
+  const key=[w,h,r].join();if(maps.has(key))return maps.get(key);
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),img=x.createImageData(w,h),d=img.data;
+  r=Math.min(r,w/2,h/2);const bz=Math.max(8,Math.min(30,Math.min(w,h)/3));
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+    const px=i+.5-w/2,py=j+.5-h/2,qx=Math.abs(px)-(w/2-r),qy=Math.abs(py)-(h/2-r);
+    const ox=Math.max(qx,0),oy=Math.max(qy,0),len=Math.hypot(ox,oy);
+    const dist=-(len+Math.min(Math.max(qx,qy),0)-r); // 端からの内側距離
+    let nx=0,ny=0;
+    if(len>0){nx=ox/len*Math.sign(px);ny=oy/len*Math.sign(py)}else if(qx>qy)nx=Math.sign(px);else ny=Math.sign(py);
+    const m=dist<bz?Math.pow(1-Math.max(dist,0)/bz,2):0, p=(j*w+i)*4;
+    d[p]=128-nx*m*127;d[p+1]=128-ny*m*127;d[p+2]=128;d[p+3]=255;
+  }
+  x.putImageData(img,0,0);const u=c.toDataURL();maps.set(key,u);return u;
+}
+function glassify(node){
+  const id='lg'+(++gid),svg=el('svg',{class:'lg','aria-hidden':'true'});
+  const f=el('filter',{id,filterUnits:'userSpaceOnUse',primitiveUnits:'userSpaceOnUse','color-interpolation-filters':'sRGB'},el('defs',{},svg));
+  const flood=el('feFlood',{'flood-color':'rgb(128,128,128)',result:'flat'},f);
+  const fi=el('feImage',{x:0,y:0,preserveAspectRatio:'none',result:'img'},f);
+  const mg=el('feMerge',{result:'map'},f);el('feMergeNode',{in:'flat'},mg);el('feMergeNode',{in:'img'},mg);
+  const blur=el('feGaussianBlur',{in:'SourceGraphic',result:'soft'},f);
+  const dm=el('feDisplacementMap',{in:'soft',in2:'map',xChannelSelector:'R',yChannelSelector:'G'},f);
+  const image=el('image',{filter:`url(#${id})`,preserveAspectRatio:'none'},svg);
+  node.prepend(svg);
+  glasses.set(node,{f,fi,flood,blur,dm,image,key:''});
+  node.addEventListener('pointermove',e=>{const b=node.getBoundingClientRect();node.style.setProperty('--mx',e.clientX-b.left+'px');node.style.setProperty('--my',e.clientY-b.top+'px')});
+  node.addEventListener('pointerleave',()=>node.style.setProperty('--mx','-300px'));
+}
+function paint(){
+  glasses.forEach((g,node)=>{
+    if(!node.isConnected){glasses.delete(node);return}
+    const w=node.offsetWidth,h=node.offsetHeight;if(!w||!h)return;
+    const b=node.getBoundingClientRect(),x=Math.round(b.left),y=Math.round(b.top);
+    const key=[w,h,x,y,cfg.bend,cfg.blur,W,H].join();if(key===g.key)return;g.key=key;
+    const size=w+','+h;
+    if(g.size!==size){g.size=size;href(g.fi,dispMap(w,h,parseFloat(getComputedStyle(node).borderTopLeftRadius)||0));
+      g.fi.setAttribute('width',w);g.fi.setAttribute('height',h);
+      for(const n of[g.f,g.flood]){n.setAttribute('x',-40);n.setAttribute('y',-40);n.setAttribute('width',w+80);n.setAttribute('height',h+80)}}
+    if(g.url!==wallURL){g.url=wallURL;href(g.image,wallURL)}
+    for(const[k,v]of[['x',-x],['y',-y],['width',W],['height',H]])g.image.setAttribute(k,v);
+    g.blur.setAttribute('stdDeviation',cfg.blur);g.dm.setAttribute('scale',cfg.bend);
+  });
+  requestAnimationFrame(paint);
+}
+
+/* ---- ボタン：押し込みバネ + 波紋 ---- */
+function springy(b){
+  const s=new Spring(1,v=>b.style.scale=v);
+  b.addEventListener('pointerdown',e=>{s.to(.92);const r=b.getBoundingClientRect(),d=document.createElement('span');d.className='rip';d.style.left=e.clientX-r.left+'px';d.style.top=e.clientY-r.top+'px';b.append(d);
+    tween(600,(v,p)=>{d.style.transform=`scale(${v*10})`;d.style.opacity=1-p;if(p===1||reduce)d.remove()})});
+  for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>s.to(1));
+}
+
+/* ---- ドック：スライドするピル + ドラッグ並び替え ---- */
+const TOOLS={speed:['⚡️','速度'],clock:['🕒','時計'],watch:['⏱️','計測'],timer:['⏲️','タイマー'],split:['💴','割り勘']};
+const dock=$('#dock'),pill=$('#pill');
+let order=store.get('order',[]).filter(k=>TOOLS[k]);order=[...new Set([...order,...Object.keys(TOOLS)])];
+let current=store.get('tab','speed');if(!TOOLS[current])current='speed';
+const pillX=new Spring(0,v=>pill.style.translate=v+'px');
+const tabs={};
+function movePill(jump){const t=tabs[current];pill.style.width=t.offsetWidth+'px';jump?pillX.set(t.offsetLeft):pillX.to(t.offsetLeft)}
+function show(k){
+  current=k;store.set('tab',k);
+  $$('main section').forEach(s=>s.hidden=s.id!==k);
+  for(const n in tabs)tabs[n].setAttribute('aria-current',n===k?'page':'false');
+  movePill();
+  const card=$('#'+k+' .card');new Spring(24,v=>card.style.translate=`0 ${v}px`).to(0);tween(350,v=>card.style.opacity=v);
+}
+function reorder(k,to){
+  const before={};order.forEach(n=>before[n]=tabs[n].offsetLeft);
+  order.splice(order.indexOf(k),1);order.splice(to,0,k);
+  order.forEach(n=>dock.append(tabs[n]));
+  order.forEach(n=>{if(n===k&&tabs[n].classList.contains('drag'))return;const d=before[n]-tabs[n].offsetLeft;if(d){tabs[n]._x.set(tabs[n]._x.x+d);tabs[n]._x.to(0)}});
+  store.set('order',order);movePill();
+}
+order.forEach(k=>{
+  const b=document.createElement('button');b.innerHTML=`<em>${TOOLS[k][0]}</em>${TOOLS[k][1]}`;
+  b._x=new Spring(0,v=>b.style.translate=v+'px');tabs[k]=b;dock.append(b);
+  let start=null,dragged=false;
+  b.addEventListener('pointerdown',e=>{start={x:e.clientX,left:b.offsetLeft+b._x.x};dragged=false;b.setPointerCapture(e.pointerId)});
+  b.addEventListener('pointermove',e=>{if(!start)return;const dx=e.clientX-start.x;if(!dragged&&Math.abs(dx)<8)return;dragged=true;b.classList.add('drag');
+    const w=b.offsetWidth,pos=Math.max(6,Math.min(start.left+dx,dock.clientWidth-w-6)),to=Math.round((pos-6)/w);
+    if(to!==order.indexOf(k))reorder(k,to);
+    b._x.set(pos-b.offsetLeft)});
+  const end=()=>{if(!start)return;start=null;b.classList.remove('drag');b._x.to(0)};
+  b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);
+  b.addEventListener('click',()=>{if(!dragged)show(k);dragged=false});
+  b.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(e.altKey&&d){e.preventDefault();const to=order.indexOf(k)+d;if(order[to]){reorder(k,to);b.focus()}}});
+});
+
+/* ---- 速度計測 ---- */
+const SRV='https://speed.cloudflare.com';let abort=null;
+const mbps=(bytes,ms)=>bytes*8/ms/1000;
+const fmt=v=>v>=100?String(Math.round(v)):v.toFixed(1);
+function phase(signal,ms){const c=new AbortController(),stop=()=>c.abort();signal.addEventListener('abort',stop);const t=setTimeout(stop,ms);return{signal:c.signal,done(){clearTimeout(t);signal.removeEventListener('abort',stop)}}}
+async function measure(){
+  if(abort){abort.abort();return}
+  const me=abort=new AbortController(),msg=$('#spMsg');flow($('#spGo span.t'),'中止');
+  ['#spNow','#spPing','#spDown','#spUp'].forEach(s=>flow($(s),'0'));
+  try{
+    msg.textContent='応答時間を測定中…';const pings=[];
+    for(let i=0;i<5;i++){const s=performance.now(),p=phase(me.signal,5000);const r=await fetch(SRV+'/__down?bytes=0&r='+Math.random(),{cache:'no-store',signal:p.signal});await r.arrayBuffer();p.done();if(!r.ok)throw new Error(r.status);pings.push(performance.now()-s)}
+    flow($('#spPing'),Math.round(pings.sort((a,b)=>a-b)[2]));
+    msg.textContent='下り速度を測定中…';
+    let bytes=0,size=1e6,ui=0;const t0=performance.now(),p=phase(me.signal,8000);
+    try{while(performance.now()-t0<8000){
+      const r=await fetch(`${SRV}/__down?bytes=${size}&r=${Math.random()}`,{cache:'no-store',signal:p.signal});if(!r.ok)throw new Error(r.status);
+      const rd=r.body.getReader();
+      for(;;){const{done,value}=await rd.read();if(done)break;bytes+=value.length;const n=performance.now();if(n-ui>300){ui=n;const v=fmt(mbps(bytes,n-t0));flow($('#spNow'),v);flow($('#spDown'),v)}}
+      size=Math.min(size*2,25e6);
+    }}catch(e){if(me.signal.aborted||e.name!=='AbortError'||!bytes)throw e}
+    p.done();me.signal.throwIfAborted();
+    const down=fmt(mbps(bytes,performance.now()-t0));flow($('#spNow'),down);flow($('#spDown'),down);
+    msg.textContent='上り速度を測定中…';
+    let sent=0,used=0,chunk=250000;const u0=performance.now(),q=phase(me.signal,8000);
+    try{while(performance.now()-u0<6000){
+      const s=performance.now();const r=await fetch(SRV+'/__up',{method:'POST',body:'0'.repeat(chunk),signal:q.signal});if(!r.ok)throw new Error(r.status);await r.arrayBuffer();
+      sent+=chunk;used+=performance.now()-s;flow($('#spUp'),fmt(mbps(sent,used)));chunk=Math.min(chunk*2,8e6);
+    }}catch(e){if(me.signal.aborted||e.name!=='AbortError'||!sent)throw e}
+    q.done();me.signal.throwIfAborted();
+    msg.textContent='計測が完了しました（目安の値です）。';
+  }catch(e){msg.textContent=me.signal.aborted?'中止しました。':'計測できませんでした。接続を確認して、もう一度お試しください。'}
+  me.abort();abort=null;flow($('#spGo span.t'),'もう一度');
+}
+
+/* ---- 時計 ---- */
+let h24=true;
+const CITIES=[['東京','Asia/Tokyo'],['ロンドン','Europe/London'],['ニューヨーク','America/New_York'],['ロサンゼルス','America/Los_Angeles'],['シドニー','Australia/Sydney']];
+function clockTick(){
+  const n=new Date();
+  flow($('#time'),n.toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:h24?'h23':'h12'}).replace(/午[前後]/,''));
+  $('#date').textContent=n.toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'long'})+(h24?'':n.getHours()<12?' 午前':' 午後');
+  $('#world').innerHTML=CITIES.map(([c,z])=>`<li><span>${c}</span><span>${n.toLocaleString('ja-JP',{timeZone:z,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:h24?'h23':'h12'})}</span></li>`).join('');
+}
+const thumb=$('#h24 i');
+const thX=new Spring(27,v=>thumb.style.translate=(v-0)+'px');
+$('#h24').addEventListener('click',e=>{h24=!h24;const b=e.currentTarget;b.classList.toggle('on',h24);b.setAttribute('aria-checked',h24);thX.to(h24?27:0);clockTick()});
+
+/* ---- ストップウォッチ ---- */
+let swRun=false,swBase=0,swAt=0,laps=[];
+const elapsed=()=>swBase+(swRun?performance.now()-swAt:0);
+const two=n=>String(Math.floor(n)).padStart(2,'0');
+const clockText=ms=>`${two(ms/60000)}:${two(ms/1000%60)}`;
+const cs=ms=>'.'+two(ms%1000/10);
+function swDraw(){const m=elapsed();flow($('#swMain'),clockText(m));$('#swCs').textContent=cs(m);if(swRun)requestAnimationFrame(swDraw)}
+
+/* ---- タイマー ---- */
+let tmTotal=180000,tmLeft=tmTotal,tmEnd=0,tmRun=false,audio=null;
+const arc=new Spring(1,v=>{const a=$('#arc');a.style.strokeDashoffset=1-Math.max(0,Math.min(1,v));a.style.opacity=v<=.002?0:1});
+function tmDraw(){const s=Math.ceil(tmLeft/1000);flow($('#tmView'),(s>=3600?two(s/3600)+':':'')+`${two(s/60%60)}:${two(s%60)}`);arc.to(tmLeft/tmTotal)}
+function tmLabel(){flow($('#tmGo span.t'),tmRun?'一時停止':'開始')}
+function beep(){if(!audio)return;for(let i=0;i<6;i++){const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.35;o.frequency.value=880;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.26)}}
+setInterval(()=>{if(!tmRun)return;tmLeft=Math.max(0,tmEnd-Date.now());tmDraw();if(!tmLeft){tmRun=false;tmLabel();beep();navigator.vibrate&&navigator.vibrate([300,150,300]);$('#tmMsg').textContent='時間になりました！';document.title='⏰ 時間です';show('timer')}},200);
+function tmSet(ms){tmRun=false;tmTotal=tmLeft=ms;$('#tmMsg').textContent='このページを開いている間だけ音でお知らせします。';document.title='くらし道具箱';tmDraw();tmLabel()}
+[1,3,5,10,25].forEach(m=>{const b=document.createElement('button');b.className='g btn';b.style.cssText='min-width:0;padding:9px 14px';b.textContent=m+'分';b.onclick=()=>tmSet(m*60000);$('#presets').append(b)});
+const plus=document.createElement('button');plus.className='g btn';plus.style.cssText='min-width:0;padding:9px 14px';plus.textContent='＋30秒';
+plus.onclick=()=>{if(!tmRun&&tmLeft===0)return tmSet(30000);tmLeft+=30000;tmEnd+=30000;tmTotal=Math.max(tmTotal,tmLeft);tmDraw()};$('#presets').append(plus);
+
+/* ---- 割り勘 ---- */
+function splitCalc(){const t=Math.max(0,Math.floor(+$('#total').value||0)),p=Math.max(1,Math.floor(+$('#people').value||1)),e=Math.ceil(t/p);
+  flow($('#each'),e.toLocaleString('ja-JP'));$('#rest').textContent=e*p>t?`円　（${(e*p-t).toLocaleString()}円のおつり）`:'円'}
+
+/* ---- 設定シート ---- */
+const sheet=$('#sheet');let open=false,opener=null;
+const sheetY=new Spring(110,v=>{sheet.style.translate=`0 ${v}%`;if(!open&&v>105)sheet.style.visibility='hidden'});
+function toggle(o){open=o;if(o){opener=document.activeElement;sheet.style.visibility='visible';$('#closeSet').focus({preventScroll:true})}else opener&&opener.focus({preventScroll:true});sheetY.to(o?0:110);if(reduce&&!o)sheet.style.visibility='hidden'}
+function apply(){document.documentElement.style.setProperty('--tint',((100-cfg.clear)/100).toFixed(2));store.set('cfg',cfg)}
+for(const[id,k]of[['sClear','clear'],['sBend','bend'],['sBlur','blur'],['sDur','dur'],['sBounce','bounce']]){const i=$('#'+id);i.value=cfg[k];cfg[k]=+i.value;i.addEventListener('input',()=>{cfg[k]=+i.value;apply()})}
+
+/* ---- 起動 ---- */
+wall();apply();
+$$('.btn').forEach(b=>{const t=document.createElement('span');t.className='t';t.textContent=b.textContent;b.textContent='';b.append(t)});
+$$('button.btn').forEach(springy);
+$$('.g').forEach(glassify);
+$('#openSet').onclick=()=>toggle(true);$('#closeSet').onclick=()=>toggle(false);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&open)toggle(false)});
+$('#spGo').onclick=measure;
+$('#swGo').onclick=()=>{if(swRun){swBase=elapsed();swRun=false}else{swAt=performance.now();swRun=true}flow($('#swGo span.t'),swRun?'停止':'再開');swDraw()};
+$('#swLap').onclick=()=>{if(!swRun)return;laps.unshift(elapsed());const li=document.createElement('li');li.innerHTML=`<span>ラップ ${laps.length}</span><span>${clockText(laps[0]-(laps[1]||0))}${cs(laps[0]-(laps[1]||0))}</span>`;$('#laps').prepend(li);new Spring(-30,v=>li.style.translate=v+'px 0').to(0)};
+$('#swReset').onclick=()=>{swRun=false;swBase=0;laps=[];$('#laps').textContent='';flow($('#swGo span.t'),'開始');swDraw()};
+$('#tmGo').onclick=()=>{try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();audio.resume()}catch{}
+  if(tmRun){tmLeft=Math.max(0,tmEnd-Date.now());tmRun=false}else{if(!tmLeft)tmSet(tmTotal);tmEnd=Date.now()+tmLeft;tmRun=true}tmLabel()};
+$('#tmReset').onclick=()=>tmSet(tmTotal);
+$('#total').oninput=$('#people').oninput=splitCalc;
+['#spNow','#spPing','#spDown','#spUp'].forEach(s=>flow($(s),'0'));
+clockTick();setInterval(clockTick,1000);swDraw();tmDraw();splitCalc();
+show(current);movePill(true);
+/* タイトルの文字ごとの登場 */
+const h=$('#title'),chars=[...h.textContent];h.textContent='';h.setAttribute('aria-label',chars.join(''));
+chars.forEach((c,i)=>{const s=document.createElement('span');s.textContent=c;s.setAttribute('aria-hidden','true');h.append(s);s.style.opacity=0;
+  setTimeout(()=>{s.style.opacity=1;new Spring(18,v=>s.style.translate=`0 ${v}px`).to(0);tween(900,(v,p)=>s.style.backgroundPosition=`${100-p*100}% 0`)},i*60)});
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(innerWidth!==W||innerHeight>H)wall();movePill(true)},150)});
+requestAnimationFrame(paint);
+</script>
+</body>
+</html>
